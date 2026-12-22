@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>John Clicker: Bean Empire</title>
+ <script src="https://cdn.tailwindcss.com"></script>
+ <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+ <link rel="stylesheet" href="css/base.css" />
+ <link rel="stylesheet" href="css/animations.css" />
+ <link rel="stylesheet" href="css/components.css" />
+ <link rel="stylesheet" href="css/skill-tree.css" />
+</head>
+<body class="flex flex-col min-h-screen">
+
+ <!-- Top Header Bar -->
+ <header class="w-full bg-[#21130d]/90 backdrop-blur-md border-b border-amber-700/40 sticky top-0 z-40">
+ <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+ <div class="flex items-center gap-3">
+ <!-- Small Brand Bean Logo -->
+ <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-amber-800 flex items-center justify-center shadow-lg border border-amber-300/40">
+ <svg viewBox="0 0 64 64" class="w-7 h-7">
+ <path d="M44 12c-10-4-24 6-30 18S8 50 18 54s22-6 30-18c6-10 6-20-4-24zm-8 14c-4 4-8 10-10 14-1.2 2.4-4 1.6-3.4-1.2 1.2-5.6 5.6-12 10.6-15.4 2.4-1.6 4.8.6 2.8 2.6z" fill="#fde68a"/>
+ </svg>
+ </div>
+ <div>
+ <h1 class="text-xl sm:text-2xl font-black tracking-tight text-amber-100 leading-none">
+ John Clicker
+ </h1>
+ <p class="text-[11px] uppercase tracking-[0.2em] text-amber-400 font-bold">
+ Bean Empire
+ </p>
+ </div>
+ </div>
+
+ <!-- Active Power-Up Badges (hidden unless active) -->
+ <div class="flex flex-wrap items-center gap-2">
+ <div id="frenzy-banner" class="hidden px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-[#2c1a12] font-extrabold text-xs sm:text-sm shadow-lg animate-pulse">
+ GOLDEN BEAN FRENZY! 7x BEANS (<span id="frenzy-timer">15</span>s)
+ </div>
+ <div id="colin-banner" class="hidden px-4 py-1.5 rounded-full bg-gradient-to-r from-purple-500 via-fuchsia-400 to-indigo-500 text-white font-extrabold text-xs sm:text-sm shadow-lg animate-pulse">
+ 🌀 COLIN MODE! 1,000,000x BPS &amp; BPC (<span id="colin-timer">15</span>s)
+ </div>
+ <div id="enter-glitch-banner" class="hidden px-4 py-1.5 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 text-[#0f291e] font-extrabold text-xs sm:text-sm shadow-lg animate-pulse">
+ ⌨️ ENTER GLITCH! Hold ENTER to click (<span id="enter-glitch-timer">15</span>s)
+ </div>
+ </div>
+
+ <!-- Controls -->
+ <div class="flex items-center gap-2">
+ <button id="save-btn" class="px-3 py-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-500/40 text-emerald-100 text-xs font-semibold flex items-center gap-1.5 transition" title="Save Progress Now">
+ <span>💾</span>
+ <span id="save-label">Save</span>
+ </button>
+ <button id="autosave-btn" class="px-3 py-2 rounded-xl bg-[#3d2518] hover:bg-[#523221] border border-amber-700/40 text-amber-100 text-xs font-semibold flex items-center gap-1.5 transition" title="Toggle Auto-Save (Every 5s)">
+ <span id="autosave-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+ <span id="autosave-label">Auto-Save: On</span>
+ </button>
+ <button id="mute-btn" class="px-3 py-2 rounded-xl bg-[#3d2518] hover:bg-[#523221] border border-amber-700/40 text-amber-100 text-xs font-semibold flex items-center gap-1.5 transition" title="Toggle Sound">
+ <span id="mute-icon">🔊</span>
+ <span id="mute-label">Sound On</span>
+ </button>
+ <button id="reset-btn" class="px-3 py-2 rounded-xl bg-[#3d1f18] hover:bg-red-900/70 border border-red-700/40 text-red-200 text-xs font-semibold transition" title="Reset Save Data">
+ Reset
+ </button>
+ </div>
+ </div>
+ </header>
+
+ <!-- Main Responsive Layout -->
+ <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+ <!-- Left / Center Stage: Stats & John A. Powell Clicker -->
+ <section class="lg:col-span-6 xl:col-span-7 flex flex-col items-center justify-center">
+
+ <!-- Bean Counter Card -->
+ <div class="w-full max-w-lg bg-gradient-to-b from-[#fdf6ec] to-[#f2e1c6] text-[#2c1a12] rounded-3xl p-5 shadow-2xl border-4 border-[#6f452d] text-center relative overflow-hidden">
+ <div class="flex items-center justify-center gap-2.5">
+ <!-- Custom SVG Bean Icon -->
+ <svg viewBox="0 0 64 64" class="w-9 h-9 sm:w-11 sm:h-11 drop-shadow-md shrink-0">
+ <defs>
+ <linearGradient id="beanGrad" x1="0" y1="0" x2="1" y2="1">
+ <stop offset="0%" stop-color="#c26b32"/>
+ <stop offset="55%" stop-color="#8b3f1b"/>
+ <stop offset="100%" stop-color="#4e200c"/>
+ </linearGradient>
+ </defs>
+ <path d="M46 10c-12-4-27 8-34 22S4 53 16 57s26-6 34-20c7-13 6-23-4-27z" fill="url(#beanGrad)" stroke="#3a1708" stroke-width="2.5"/>
+ <path d="M35 20c-6 4-11 11-14 18" stroke="#f5d0a9" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+ <circle cx="40" cy="18" r="2.2" fill="#f5d0a9" opacity="0.8"/>
+ </svg>
+ <span id="bean-count" class="font-display text-4xl sm:text-5xl font-black tracking-tight text-[#3a1f12]">0</span>
+ </div>
+ <p class="text-xs uppercase tracking-[0.22em] font-bold text-[#8c5530] mt-1">Total Beans</p>
+
+ <!-- BPS & BPC Pills -->
+ <div class="mt-4 grid grid-cols-2 gap-3">
+ <div class="bg-[#e8d1b0]/70 rounded-2xl py-2 px-3 border border-[#c9a374]">
+ <div class="text-[10px] uppercase tracking-wider font-bold text-[#784726]">Beans / Second</div>
+ <div id="bps-display" class="font-display text-lg font-bold text-[#3a1f12]">0</div>
+ </div>
+ <div class="bg-[#e8d1b0]/70 rounded-2xl py-2 px-3 border border-[#c9a374]">
+ <div class="text-[10px] uppercase tracking-wider font-bold text-[#784726]">Beans / Click</div>
+ <div id="bpc-display" class="font-display text-lg font-bold text-[#3a1f12]">1</div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Central Clicker: John A. Powell -->
+ <div class="relative mt-8 mb-6 flex flex-col items-center justify-center">
+ <!-- Radiating Sunburst Halo -->
+ <div id="powell-halo" class="halo-spin absolute w-72 h-72 sm:w-80 sm:h-80 rounded-full opacity-35 pointer-events-none"
+ style="background: repeating-conic-gradient(from 0deg, #f59e0b 0deg 12deg, transparent 12deg 24deg);">
+ </div>
+
+ <!-- Clickable Portrait Button -->
+ <button id="powell-btn" title="Click John A. Powell for Beans!" aria-label="Click John A. Powell for Beans"
+ class="relative w-60 h-60 sm:w-72 sm:h-72 rounded-full bg-gradient-to-b from-[#fef3c7] via-[#d4a346] to-[#926218] p-3 shadow-2xl border-4 border-[#fde68a] focus:outline-none">
+ <div class="w-full h-full rounded-full bg-[#3e2214] overflow-hidden border-4 border-[#5c350a] relative flex items-center justify-center shadow-inner">
+ <!-- Custom Illustrated Inline SVG Portrait of John A. Powell -->
+ <svg viewBox="0 0 240 240" class="w-full h-full">
+ <defs>
+ <!-- Warm Academic Backdrop -->
+ <radialGradient id="bgGlow" cx="50%" cy="38%" r="62%">
+ <stop offset="0%" stop-color="#8c4a1c"/>
+ <stop offset="65%" stop-color="#4a2510"/>
+ <stop offset="100%" stop-color="#211007"/>
+ </radialGradient>
+ <!-- Rich Warm Brown Skin Tone -->
+ <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="#a66e46"/>
+ <stop offset="55%" stop-color="#8c5633"/>
+ <stop offset="100%" stop-color="#704124"/>
+ </linearGradient>
+ <radialGradient id="foreheadHighlight" cx="50%" cy="30%" r="45%">
+ <stop offset="0%" stop-color="#c99166" stop-opacity="0.45"/>
+ <stop offset="100%" stop-color="#8c5633" stop-opacity="0"/>
+ </radialGradient>
+ <!-- Tailored Dark Navy / Charcoal Blazer -->
+ <linearGradient id="blazerGrad" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="#25334a"/>
+ <stop offset="100%" stop-color="#131c2b"/>
+ </linearGradient>
+ <!-- Crisp Light Blue Button-Down Shirt -->
+ <linearGradient id="shirtGrad" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="#e8f1fb"/>
+ <stop offset="100%" stop-color="#c3d7ee"/>
+ </linearGradient>
+ <!-- Silver-Gray Hair & Beard Gradient -->
+ <linearGradient id="silverHair" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="#e5e7eb"/>
+ <stop offset="50%" stop-color="#9ca3af"/>
+ <stop offset="100%" stop-color="#4b5563"/>
+ </linearGradient>
+ <!-- Tortoiseshell Frame Gradient -->
+ <linearGradient id="tortoiseGrad" x1="0" y1="0" x2="1" y2="1">
+ <stop offset="0%" stop-color="#45230e"/>
+ <stop offset="50%" stop-color="#7c3d15"/>
+ <stop offset="100%" stop-color="#2b1407"/>
+ </linearGradient>
+ </defs>
+
+ <!-- Backdrop -->
+ <rect width="240" height="240" fill="url(#bgGlow)"/>
+ <!-- Subtle decorative floating beans -->
+ <ellipse cx="40" cy="60" rx="9" ry="5" transform="rotate(-32 40 60)" fill="#b45309" opacity="0.35"/>
+ <ellipse cx="200" cy="68" rx="10" ry="5.5" transform="rotate(26 200 68)" fill="#d97706" opacity="0.3"/>
+ <ellipse cx="34" cy="148" rx="8" ry="4.5" transform="rotate(18 34 148)" fill="#f59e0b" opacity="0.22"/>
+ <ellipse cx="206" cy="154" rx="9" ry="5" transform="rotate(-22 206 154)" fill="#b45309" opacity="0.3"/>
+
+ <!-- Shoulders & Tailored Dark Navy Blazer -->
+ <path d="M26 245 C32 184, 72 164, 120 164 C168 164, 208 184, 214 245 Z" fill="url(#blazerGrad)" stroke="#0f172a" stroke-width="2.5"/>
+ <!-- Subtle Blazer Shoulder Shading -->
+ <path d="M40 198 C60 178, 86 172, 100 170" stroke="#3b4f6e" stroke-width="2" fill="none" opacity="0.5"/>
+ <path d="M200 198 C180 178, 154 172, 140 170" stroke="#3b4f6e" stroke-width="2" fill="none" opacity="0.5"/>
+
+ <!-- Crisp Light Blue Open-Collar Button-Down Shirt -->
+ <polygon points="94,165 120,236 146,165" fill="url(#shirtGrad)"/>
+ <!-- Open Collar Flaps -->
+ <path d="M94 165 L103 188 L119 178 L108 162 Z" fill="#f8fbff" stroke="#93b4d8" stroke-width="1"/>
+ <path d="M146 165 L137 188 L121 178 L132 162 Z" fill="#f8fbff" stroke="#93b4d8" stroke-width="1"/>
+ <!-- Shirt Button & Placket -->
+ <line x1="120" y1="184" x2="120" y2="236" stroke="#93b4d8" stroke-width="1.5"/>
+ <circle cx="120" cy="196" r="2" fill="#e2e8f0" stroke="#64748b" stroke-width="0.6"/>
+ <circle cx="120" cy="214" r="2" fill="#e2e8f0" stroke="#64748b" stroke-width="0.6"/>
+
+ <!-- Blazer Lapels -->
+ <path d="M94 165 L72 204 L88 212 L80 220 L118 242 L100 182 Z" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+ <path d="M146 165 L168 204 L152 212 L160 220 L122 242 L140 182 Z" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+ <!-- Subtle Golden Bean Lapel Pin -->
+ <ellipse cx="154" cy="198" rx="5.5" ry="3.2" transform="rotate(-28 154 198)" fill="#fbbf24" stroke="#78350f" stroke-width="1"/>
+
+ <!-- Neck -->
+ <rect x="101" y="138" width="38" height="36" rx="10" fill="#704124"/>
+ <path d="M101 152 Q120 164 139 152 L139 170 L101 170 Z" fill="#57311a" opacity="0.45"/>
+
+ <!-- Ears -->
+ <ellipse cx="66" cy="108" rx="10" ry="16" fill="#824e2d" stroke="#57311a" stroke-width="1.8"/>
+ <path d="M64 102 Q69 107 65 115" stroke="#57311a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+ <ellipse cx="174" cy="108" rx="10" ry="16" fill="#824e2d" stroke="#57311a" stroke-width="1.8"/>
+ <path d="M176 102 Q171 107 175 115" stroke="#57311a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+ <!-- Natural Short Graying/Silver-White Curly Hair (Slightly Receding at Temples) -->
+ <path d="M68 92 C64 60, 82 40, 120 38 C158 40, 176 60, 172 92 C170 76, 160 66, 148 64 C138 56, 102 56, 92 64 C80 66, 70 76, 68 92 Z" fill="url(#silverHair)" stroke="#374151" stroke-width="1.5"/>
+ <!-- Soft Curly Texture Tufts -->
+ <g fill="#d1d5db" opacity="0.75">
+ <circle cx="88" cy="49" r="6"/>
+ <circle cx="102" cy="43" r="6.5"/>
+ <circle cx="118" cy="41" r="7"/>
+ <circle cx="134" cy="43" r="6.5"/>
+ <circle cx="149" cy="49" r="6"/>
+ <circle cx="77" cy="61" r="5.5"/>
+ <circle cx="163" cy="61" r="5.5"/>
+ </g>
+ <g fill="#6b7280" opacity="0.5">
+ <circle cx="95" cy="48" r="4"/>
+ <circle cx="112" cy="45" r="4.5"/>
+ <circle cx="129" cy="45" r="4.5"/>
+ <circle cx="143" cy="50" r="4"/>
+ </g>
+
+ <!-- Head Shape -->
+ <path d="M72 92 C72 56, 168 56, 168 92 C168 134, 150 160, 120 160 C90 160, 72 134, 72 92 Z" fill="url(#skinGrad)" stroke="#57311a" stroke-width="2"/>
+ <!-- Warm Forehead & Cheek Highlights -->
+ <ellipse cx="120" cy="74" rx="34" ry="18" fill="url(#foreheadHighlight)"/>
+ <!-- Receding Temple Hairlines / Graying Sideburns -->
+ <path d="M72 86 C75 96, 77 108, 76 118 C72 114, 70 100, 72 86 Z" fill="#9ca3af"/>
+ <path d="M168 86 C165 96, 163 108, 164 118 C168 114, 170 100, 168 86 Z" fill="#9ca3af"/>
+
+ <!-- Thoughtful Forehead Lines -->
+ <path d="M98 73 Q120 69 142 73" stroke="#5e341b" stroke-width="1.4" fill="none" stroke-linecap="round" opacity="0.4"/>
+ <path d="M104 80 Q120 77 136 80" stroke="#5e341b" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.32"/>
+
+ <!-- Distinguished Salt-and-Pepper Eyebrows -->
+ <path d="M84 91 Q97 85 109 90" stroke="#4b5563" stroke-width="4" stroke-linecap="round" fill="none"/>
+ <path d="M131 90 Q143 85 156 91" stroke="#4b5563" stroke-width="4" stroke-linecap="round" fill="none"/>
+ <path d="M87 90 Q97 87 106 89" stroke="#d1d5db" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.6"/>
+ <path d="M134 89 Q143 87 153 90" stroke="#d1d5db" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.6"/>
+
+ <!-- Expressive Warm Eyes -->
+ <ellipse cx="97" cy="105" rx="8" ry="5" fill="#f8fafc"/>
+ <circle cx="97" cy="105" r="4" fill="#2c1608"/>
+ <circle cx="98.5" cy="103.5" r="1.4" fill="#ffffff"/>
+ <ellipse cx="143" cy="105" rx="8" ry="5" fill="#f8fafc"/>
+ <circle cx="143" cy="105" r="4" fill="#2c1608"/>
+ <circle cx="144.5" cy="103.5" r="1.4" fill="#ffffff"/>
+ <!-- Gentle Smile Lines (Crow's Feet) -->
+ <path d="M83 103 Q79 105 83 108" stroke="#57311a" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.5"/>
+ <path d="M157 103 Q161 105 157 108" stroke="#57311a" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.5"/>
+
+ <!-- Rectangular Tortoiseshell Glasses -->
+ <rect x="81" y="95" width="33" height="20" rx="4" fill="rgba(255,251,235,0.14)" stroke="url(#tortoiseGrad)" stroke-width="3.2"/>
+ <rect x="126" y="95" width="33" height="20" rx="4" fill="rgba(255,251,235,0.14)" stroke="url(#tortoiseGrad)" stroke-width="3.2"/>
+ <path d="M114 103 Q120 100 126 103" stroke="url(#tortoiseGrad)" stroke-width="3" fill="none"/>
+ <!-- Glasses Temple Arms -->
+ <line x1="72" y1="100" x2="81" y2="101" stroke="#3b1d0b" stroke-width="3"/>
+ <line x1="159" y1="101" x2="168" y2="100" stroke="#3b1d0b" stroke-width="3"/>
+ <!-- Subtle Glass Lens Sheen -->
+ <path d="M86 112 L94 98" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
+ <path d="M131 112 L139 98" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
+
+ <!-- Nose -->
+ <path d="M118 104 L113 121 Q120 126 127 121 L122 104" fill="#7c4a2b" opacity="0.4"/>
+ <path d="M111 121 Q120 128 129 121" stroke="#4d2914" stroke-width="2" stroke-linecap="round" fill="none"/>
+
+ <!-- Gentle Smile Lines Around Mouth -->
+ <path d="M98 122 Q91 131 94 140" stroke="#57311a" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.45"/>
+ <path d="M142 122 Q149 131 146 140" stroke="#57311a" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.45"/>
+
+ <!-- Neatly Trimmed Graying Mustache -->
+ <path d="M101 133 Q120 124 139 133 Q130 137 120 134 Q110 137 101 133 Z" fill="#6b7280" stroke="#374151" stroke-width="1"/>
+ <path d="M105 132 Q120 126 135 132" stroke="#d1d5db" stroke-width="1.3" fill="none" opacity="0.7"/>
+
+ <!-- Warm Dignified Smile -->
+ <path d="M105 136 Q120 146 135 136" stroke="#4d2914" stroke-width="2" stroke-linecap="round" fill="#f8fafc"/>
+ <path d="M107 137 Q120 141 133 137" stroke="#b45309" stroke-width="1" fill="none" opacity="0.3"/>
+
+ <!-- Neatly Trimmed Short Graying Beard / Goatee -->
+ <path d="M102 146 C104 156, 111 160, 120 160 C129 160, 136 156, 138 146 C133 149, 126 149, 120 147 C114 149, 107 149, 102 146 Z" fill="#6b7280" stroke="#374151" stroke-width="1"/>
+ <path d="M108 151 Q120 156 132 151" stroke="#e5e7eb" stroke-width="1.4" fill="none" stroke-linecap="round" opacity="0.7"/>
+ <!-- Subtle Chin Stubble / Goatee Connectors -->
+ <path d="M98 134 L103 147" stroke="#6b7280" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+ <path d="M142 134 L137 147" stroke="#6b7280" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+
+ <!-- Subtle Sparkle Accents -->
+ <path d="M192 40 L195 48 L203 51 L195 54 L192 62 L189 54 L181 51 L189 48 Z" fill="#fde68a"/>
+ <path d="M46 92 L48 97 L53 99 L48 101 L46 106 L44 101 L39 99 L44 97 Z" fill="#fcd34d" opacity="0.8"/>
+ </svg>
+ </div>
+ </button>
+
+ <!-- Name Badge -->
+ <div class="-mt-5 z-10 bg-gradient-to-r from-[#78350f] via-[#b45309] to-[#78350f] text-amber-50 px-6 py-2 rounded-full border-2 border-amber-200 shadow-xl">
+ <span class="font-display font-black tracking-wide text-lg sm:text-xl">John A. Powell</span>
+ </div>
+ <p class="text-xs text-amber-200/75 mt-2 font-medium tracking-wide">
+ Click John A. Powell to harvest Beans!
+ </p>
+ </div>
+
+ <!-- Mini Stats Bar -->
+ <div class="w-full max-w-lg grid grid-cols-3 gap-2 text-center mt-2">
+ <div class="bg-[#3a2217]/80 border border-amber-700/30 rounded-2xl p-2.5">
+ <div class="text-[10px] uppercase tracking-wider text-amber-300/75 font-bold">Total Clicks</div>
+ <div id="stat-clicks" class="font-bold text-amber-100 text-sm">0</div>
+ </div>
+ <div class="bg-[#3a2217]/80 border border-amber-700/30 rounded-2xl p-2.5">
+ <div class="text-[10px] uppercase tracking-wider text-amber-300/75 font-bold">Johns Hired</div>
+ <div id="stat-johns" class="font-bold text-amber-100 text-sm">0</div>
+ </div>
+ <div class="bg-[#3a2217]/80 border border-amber-700/30 rounded-2xl p-2.5">
+ <div class="text-[10px] uppercase tracking-wider text-amber-300/75 font-bold">Lifetime Beans</div>
+ <div id="stat-lifetime" class="font-bold text-amber-100 text-sm">0</div>
+ </div>
+ </div>
+
+ </section>
+
+ <!-- Right Stage: Shop Panel (BPS Johns & BPC Johns) -->
+ <aside class="lg:col-span-6 xl:col-span-5 bg-[#382116]/95 rounded-3xl border-2 border-[#75482e] shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
+ <!-- Shop Tabs -->
+ <div class="grid grid-cols-4 bg-[#26160f] p-1.5 gap-1.5 border-b border-[#6f452d]">
+ <button id="tab-bps" class="py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm transition bg-amber-600 text-white shadow">
+ BPS Johns
+ </button>
+ <button id="tab-bpc" class="py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm transition text-amber-200 hover:bg-[#3d2518] relative">
+ BPC Johns
+ <span id="bpc-badge" class="hidden absolute top-1.5 right-2 w-2.5 h-2.5 rounded-full bg-yellow-300 animate-ping"></span>
+ </button>
+ <button id="tab-skills" class="py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm transition text-amber-200 hover:bg-[#3d2518]">
+ 🌳 Skills
+ </button>
+ <button id="tab-leaderboard" class="py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm transition text-amber-200 hover:bg-[#3d2518]">
+ 🏆 Ranks
+ </button>
+ </div>
+
+ <!-- List Container -->
+ <div id="shop-list" class="shop-scroll flex-1 overflow-y-auto p-3 space-y-2.5">
+ <!-- Populated dynamically by JS -->
+ </div>
+ </aside>
+
+ </main>
+
+ <!-- Toast Container for Achievements -->
+ <div id="toast-container" class="fixed bottom-4 right-4 z-90 flex flex-col gap-2 pointer-events-none"></div>
+
+ <!-- Golden Bean Random Event Element -->
+ <button id="golden-bean" class="hidden w-16 h-16 focus:outline-none" title="Click the Golden Bean!" aria-label="Golden Bean">
+ <svg viewBox="0 0 64 64" class="w-full h-full">
+ <defs>
+ <linearGradient id="goldBeanGrad" x1="0" y1="0" x2="1" y2="1">
+ <stop offset="0%" stop-color="#fef08a"/>
+ <stop offset="50%" stop-color="#f59e0b"/>
+ <stop offset="100%" stop-color="#b45309"/>
+ </linearGradient>
+ </defs>
+ <path d="M46 10c-12-4-27 8-34 22S4 53 16 57s26-6 34-20c7-13 6-23-4-27z" fill="url(#goldBeanGrad)" stroke="#78350f" stroke-width="2.5"/>
+ <path d="M35 20c-6 4-11 11-14 18" stroke="#fef9c3" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+ </svg>
+ </button>
+
+ <!-- Victory Modal (Shown when all 32 Johns reach Level 30) -->
+ <div id="victory-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+ <div class="w-full max-w-md bg-gradient-to-b from-[#fef3c7] to-[#f2d49b] text-[#2c1a12] rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-[#b45309] text-center toast-anim">
+ <div class="text-5xl mb-2">👑</div>
+ <h2 class="font-display text-3xl sm:text-4xl font-black text-[#3a1f12] leading-tight">
+ You Beat the Game!
+ </h2>
+ <p class="text-sm font-semibold text-[#784726] mt-2">
+ All 32 Johns (16 BPS &amp; 16 BPC) have reached Level 30. John A. Powell crowns you Supreme Ruler of the Bean Empire!
+ </p>
+ <div class="mt-5 grid grid-cols-3 gap-2 text-center">
+ <div class="bg-white/70 rounded-2xl p-2.5 border border-[#c9a374]">
+ <div class="text-[10px] uppercase font-bold text-[#784726]">Clicks</div>
+ <div id="vic-clicks" class="font-display font-black text-base text-[#3a1f12]">0</div>
+ </div>
+ <div class="bg-white/70 rounded-2xl p-2.5 border border-[#c9a374]">
+ <div class="text-[10px] uppercase font-bold text-[#784726]">Lifetime</div>
+ <div id="vic-lifetime" class="font-display font-black text-base text-[#3a1f12]">0</div>
+ </div>
+ <div class="bg-white/70 rounded-2xl p-2.5 border border-[#c9a374]">
+ <div class="text-[10px] uppercase font-bold text-[#784726]">Final BPS</div>
+ <div id="vic-bps" class="font-display font-black text-base text-[#3a1f12]">0</div>
+ </div>
+ </div>
+ <div class="mt-6 flex flex-col sm:flex-row gap-2.5 justify-center">
+ <button id="victory-continue-btn" class="px-5 py-2.5 rounded-2xl bg-[#3a1f12] hover:bg-[#522d1a] text-amber-100 font-bold text-sm shadow transition">
+ Keep Playing
+ </button>
+ <button id="victory-reset-btn" class="px-5 py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow transition">
+ Play Again
+ </button>
+ </div>
+ </div>
+ </div>
+
+ <script type="module" src="js/main.js"></script>
+</body>
+</html>
