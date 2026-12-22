@@ -28,7 +28,7 @@ import {
 } from './state.js';
 import { playBuySound } from './audio.js';
 import { showToast } from './effects.js';
-import { submitLeaderboardScore, getLeaderboardData, getCurrentUser } from './cloud.js';
+import { submitLeaderboardScore, getLeaderboardData, getCurrentUser, isCloudLeaderboard } from './cloud.js';
 
 let activeTab = 'bps';
 let onSkillUnlockedCallback = null;
@@ -261,12 +261,16 @@ function renderJohnCards(list, ownedMap, rateLabel, rateKey) {
 function renderLeaderboard() {
   const leaderboardData = getLeaderboardData();
   const currentUser = getCurrentUser();
+  const modeLabel = isCloudLeaderboard() ? '🌐 Live Cloud' : '🏆 Local Ranks';
 
   const panel = document.createElement('div');
   panel.className = 'space-y-3';
   panel.innerHTML = `
     <div class="bg-[#fdf6ec] text-[#2c1a12] p-3.5 rounded-2xl border-2 border-[#c89f6d] shadow-md">
-      <h3 class="font-display font-black text-base text-[#3a1f12]">🌐 Global Bean Leaderboard</h3>
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-display font-black text-base text-[#3a1f12]">Bean Empire Leaderboard</h3>
+        <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-400 text-[10px] font-bold text-[#784726]">${modeLabel}</span>
+      </div>
       <p class="text-[11px] text-[#6b442a] mt-0.5">Post your Lifetime Beans & BPS to compete with other Johns.</p>
       <div class="flex gap-2 mt-2.5">
         <input id="lb-player-name" type="text" maxlength="24" value="${(state.playerName || 'Anonymous John').replace(/"/g, '&quot;')}"
@@ -282,6 +286,12 @@ function renderLeaderboard() {
   shopListEl.appendChild(panel);
 
   document.getElementById('lb-submit-btn').addEventListener('click', submitLeaderboardScore);
+  document.getElementById('lb-player-name').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitLeaderboardScore();
+    }
+  });
 
   const rowsContainer = document.getElementById('lb-rows');
   if (leaderboardData.length === 0) {
@@ -310,7 +320,7 @@ function renderLeaderboard() {
       </div>
       <div class="text-right shrink-0">
         <div class="font-display font-black text-sm ${isMe ? 'text-[#b45309]' : 'text-amber-300'}">${formatNum(entry.lifetimeBeans || 0)}</div>
-        <div class="text-[9px] uppercase tracking-wider opacity-75">Beans</div>
+        <div class="text-[9px] uppercase tracking-wider opacity-75">Lifetime Beans</div>
       </div>
     `;
     rowsContainer.appendChild(row);

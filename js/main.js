@@ -99,6 +99,7 @@ powellBtn.addEventListener('keydown', (e) => {
 
 // Enter Glitch Key Tracking (active during Enter Glitch power-up or when Permanent)
 window.addEventListener('keydown', (e) => {
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
   if (e.key === 'Enter' && isEnterGlitchActive()) {
     e.preventDefault();
     enterHeld = true;
