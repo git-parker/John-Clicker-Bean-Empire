@@ -40,6 +40,13 @@ let autoSaveEnabled = true;
 let enterHeld = false;
 let goldenBeanScheduled = false;
 
+const STORAGE_VERSION = "2";
+
+if (localStorage.getItem("storageVersion") !== STORAGE_VERSION) {
+    localStorage.clear();
+    localStorage.setItem("storageVersion", STORAGE_VERSION);
+}
+
 // Victory Modal Buttons
 document.getElementById('victory-continue-btn').addEventListener('click', () => {
   document.getElementById('victory-modal').classList.add('hidden');
