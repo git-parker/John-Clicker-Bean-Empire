@@ -40,7 +40,7 @@ let autoSaveEnabled = true;
 let enterHeld = false;
 let goldenBeanScheduled = false;
 
-const STORAGE_VERSION = "2";
+const STORAGE_VERSION = "3";
 
 if (localStorage.getItem("storageVersion") !== STORAGE_VERSION) {
     localStorage.clear();
