@@ -47,7 +47,11 @@
  </div>
 
  <!-- Controls -->
- <div class="flex items-center gap-2">
+ <div class="flex flex-wrap items-center gap-2">
+ <button id="kissinger-nav-btn" class="hidden px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 border border-amber-300/60 text-white text-xs font-bold flex items-center gap-1.5 shadow transition" title="Open Henry Kissinger Card Shop">
+ <span>🕶️</span>
+ <span>Kissinger Shop</span>
+ </button>
  <button id="save-btn" class="px-3 py-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-500/40 text-emerald-100 text-xs font-semibold flex items-center gap-1.5 transition" title="Save Progress Now">
  <span>💾</span>
  <span id="save-label">Save</span>
@@ -68,7 +72,7 @@
  </header>
 
  <!-- Main Responsive Layout -->
- <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+ <main id="main-game-page" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
  <!-- Left / Center Stage: Stats & John A. Powell Clicker -->
  <section class="lg:col-span-6 xl:col-span-7 flex flex-col items-center justify-center">
@@ -342,6 +346,60 @@
  </aside>
 
  </main>
+
+ <!-- Henry Kissinger Store Page (hidden until unlocked & navigated to) -->
+ <section id="kissinger-page" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+ <div class="bg-[#382116]/95 border-2 border-[#75482e] rounded-3xl p-4 sm:p-6 shadow-2xl flex flex-wrap items-center justify-between gap-4">
+ <div>
+ <h2 class="font-display text-2xl sm:text-3xl font-black text-amber-100 flex items-center gap-2">
+ <span>🕶️</span> Henry Kissinger Card Shop
+ </h2>
+ <p class="text-xs sm:text-sm text-amber-200/80 mt-1">
+ Spend Beans on Kissinger Packs to collect all 6 rarities!
+ </p>
+ </div>
+ <div class="flex items-center gap-3">
+ <div class="bg-[#26160f] border border-amber-700/50 rounded-2xl px-4 py-2 text-right">
+ <div class="text-[10px] uppercase tracking-wider text-amber-300/75 font-bold">Your Beans</div>
+ <div id="hk-bean-balance" class="font-display font-black text-lg text-amber-100">0</div>
+ </div>
+ <button id="hk-back-btn" class="px-4 py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm shadow transition">
+ ← Back to Game
+ </button>
+ </div>
+ </div>
+
+ <!-- Pack Shop -->
+ <div class="space-y-3">
+ <h3 class="font-display text-xl font-black text-amber-100">🎁 Card Packs</h3>
+ <div id="hk-packs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+ </div>
+
+ <!-- Card Collection Inventory -->
+ <div class="space-y-3">
+ <div class="flex items-center justify-between">
+ <h3 class="font-display text-xl font-black text-amber-100">🃏 Your Kissinger Collection</h3>
+ <span id="hk-total-cards" class="text-xs font-bold text-amber-300 bg-[#26160f] px-3 py-1 rounded-full border border-amber-700/40">0 Cards</span>
+ </div>
+ <div id="hk-collection-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4"></div>
+ </div>
+ </section>
+
+ <!-- Pack Opening Reveal Modal -->
+ <div id="hk-pack-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+ <div class="w-full max-w-3xl bg-gradient-to-b from-[#3a2216] to-[#23140d] text-amber-100 rounded-3xl p-5 sm:p-7 shadow-2xl border-4 border-amber-500/70 toast-anim max-h-[90vh] flex flex-col">
+ <div class="text-center">
+ <h3 id="hk-modal-title" class="font-display text-2xl sm:text-3xl font-black text-amber-200">Pack Opened!</h3>
+ <p id="hk-modal-subtitle" class="text-xs text-amber-200/75 mt-1">You pulled the following Henry Kissinger cards:</p>
+ </div>
+ <div id="hk-pull-results" class="mt-5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 overflow-y-auto shop-scroll p-1"></div>
+ <div class="mt-6 flex justify-center">
+ <button id="hk-modal-close-btn" class="px-6 py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow transition">
+ Collect Cards
+ </button>
+ </div>
+ </div>
+ </div>
 
  <!-- Toast Container for Achievements -->
  <div id="toast-container" class="fixed bottom-4 right-4 z-90 flex flex-col gap-2 pointer-events-none"></div>

@@ -1,5 +1,5 @@
 export const BPC_START_COST = 15;
-export const BPC_COST_SCALE = 4;
+export const BPC_COST_SCALE = 5;
 export const BPC_START_RATE = 1;
 export const BPC_RATE_SCALE = 3;
 

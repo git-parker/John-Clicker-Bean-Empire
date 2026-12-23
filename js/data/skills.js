@@ -42,10 +42,10 @@ export const SKILL_TREE = [
     id: 'henry_kissingers',
     name: 'Henry Kissingers',
     emoji: '🕶️',
-    cost: 0,
+    cost: 500000,
     parent: null,
-    comingSoon: true,
-    desc: 'Diplomacy & bean statecraft. Coming in a future update!'
+    comingSoon: false,
+    desc: 'Unlocks the Henry Kissinger Card Shop! Buy packs & collect rare cards.'
   },
   {
     id: 'casino',

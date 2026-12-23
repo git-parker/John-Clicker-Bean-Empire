@@ -15,7 +15,15 @@ export function defaultState() {
     bpcJohns: {},
     achievements: [],
     unlockedSkills: [],
-    skillUpgrades: {}
+    skillUpgrades: {},
+    kissingerCards: {
+      common: 0,
+      uncommon: 0,
+      rare: 0,
+      epic: 0,
+      legendary: 0,
+      mythic: 0
+    }
   };
 }
 
@@ -31,7 +39,16 @@ export function loadState() {
         bpcJohns: parsed.bpcJohns || {},
         achievements: Array.isArray(parsed.achievements) ? parsed.achievements : [],
         unlockedSkills: Array.isArray(parsed.unlockedSkills) ? parsed.unlockedSkills : [],
-        skillUpgrades: parsed.skillUpgrades || {}
+        skillUpgrades: parsed.skillUpgrades || {},
+        kissingerCards: {
+          common: 0,
+          uncommon: 0,
+          rare: 0,
+          epic: 0,
+          legendary: 0,
+          mythic: 0,
+          ...(parsed.kissingerCards || {})
+        }
       };
     }
     const legacyRaw = localStorage.getItem(LEGACY_SAVE_KEY);

@@ -32,6 +32,7 @@ import {
 import { playBuySound } from './audio.js';
 import { showToast } from './effects.js';
 import { submitLeaderboardScore, getLeaderboardData, getCurrentUser, isCloudLeaderboard } from './cloud.js';
+import { updateKissingerUI, openKissingerPage } from './kissinger.js';
 
 let activeTab = 'bps';
 let onSkillUnlockedCallback = null;
@@ -48,12 +49,10 @@ const statJohnsEl = document.getElementById('stat-johns');
 const statLifetimeEl = document.getElementById('stat-lifetime');
 const shopListEl = document.getElementById('shop-list');
 const bpcBadgeEl = document.getElementById('bpc-badge');
+const activePowerupsBarEl = document.getElementById('active-powerups-bar');
 const frenzyBannerEl = document.getElementById('frenzy-banner');
-const frenzyTimerEl = document.getElementById('frenzy-timer');
 const colinBannerEl = document.getElementById('colin-banner');
-const colinTimerEl = document.getElementById('colin-timer');
 const enterGlitchBannerEl = document.getElementById('enter-glitch-banner');
-const enterGlitchTimerEl = document.getElementById('enter-glitch-timer');
 const powellHaloEl = document.getElementById('powell-halo');
 
 const tabBps = document.getElementById('tab-bps');
@@ -141,11 +140,20 @@ export function updateUI() {
     enterGlitchBannerEl.classList.add('hidden');
   }
 
-  if (frenzyTimeLeft > 0 || colinModeTimeLeft > 0) {
+  const anyPowerupActive = frenzyTimeLeft > 0 || colinModeTimeLeft > 0 || isEnterGlitchActive();
+  if (activePowerupsBarEl) {
+    activePowerupsBarEl.classList.toggle('hidden', !anyPowerupActive);
+  }
+
+  if (frenzyTimeLeft > 0) {
+    powellHaloEl.classList.add('frenzy');
+  } else if (colinModeTimeLeft > 0) {
     powellHaloEl.classList.add('frenzy');
   } else {
     powellHaloEl.classList.remove('frenzy');
   }
+
+  updateKissingerUI();
 
   const hasAffordableBpc =
     activeTab !== 'bpc' &&
@@ -337,13 +345,17 @@ function createSkillCard(skill) {
   const parentOk = !skill.parent || hasSkill(skill.parent);
   const canAfford = !skill.comingSoon && !unlocked && parentOk && state.beans >= skill.cost;
 
+  const isKissingerUnlocked = skill.id === 'henry_kissingers' && unlocked;
+
   const card = document.createElement('button');
   card.setAttribute('data-skill-id', skill.id);
-  card.disabled = !canAfford;
+  card.disabled = isKissingerUnlocked ? false : !canAfford;
 
   let stateClasses = 'border-[#8f6c47] bg-[#fdf6ec] text-[#2c1a12] opacity-55 cursor-not-allowed';
   if (skill.comingSoon) {
     stateClasses = 'skill-node-coming-soon cursor-not-allowed opacity-80';
+  } else if (isKissingerUnlocked) {
+    stateClasses = 'skill-node-unlocked text-[#2c1a12] hover:border-amber-400 cursor-pointer';
   } else if (unlocked) {
     stateClasses = 'skill-node-unlocked text-[#2c1a12] cursor-default';
   } else if (canAfford) {
@@ -355,6 +367,8 @@ function createSkillCard(skill) {
   let statusBadge = '';
   if (skill.comingSoon) {
     statusBadge = '<span class="px-2 py-0.5 rounded-full bg-amber-900/80 text-amber-200 text-[10px] font-extrabold tracking-wider shrink-0">COMING SOON</span>';
+  } else if (isKissingerUnlocked) {
+    statusBadge = '<span class="px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-black tracking-wider shrink-0">OPEN SHOP →</span>';
   } else if (unlocked) {
     statusBadge = '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black tracking-wider shrink-0">UNLOCKED</span>';
   } else if (!parentOk) {
@@ -378,7 +392,9 @@ function createSkillCard(skill) {
     </div>
   `;
 
-  if (!skill.comingSoon && !unlocked) {
+  if (isKissingerUnlocked) {
+    card.addEventListener('click', () => openKissingerPage());
+  } else if (!skill.comingSoon && !unlocked) {
     card.addEventListener('click', () => {
       if (hasSkill(skill.id)) return;
       if (skill.parent && !hasSkill(skill.parent)) return;
