@@ -3,6 +3,7 @@ import {
   frenzyTimeLeft,
   colinModeTimeLeft,
   enterGlitchTimeLeft,
+  enterHoldSeconds,
   hasSkill,
   formatNum,
   getFrenzySpawnRange,
@@ -16,9 +17,11 @@ import {
   isEnterGlitchPermanent,
   isEnterGlitchActive,
   getEnterGlitchClicksPerTick,
+  getEnterOverloadMultiplier,
   setFrenzyTimeLeft,
   setColinModeTimeLeft,
   setEnterGlitchTimeLeft,
+  setEnterHoldSeconds,
   resetGameState,
   saveState,
   getTotalBps,
@@ -63,8 +66,8 @@ document.getElementById('victory-reset-btn').addEventListener('click', () => {
 // Central Clicker
 const powellBtn = document.getElementById('powell-btn');
 
-function triggerPowellClick(clientX, clientY, clickCount = 1) {
-  const gained = getBeansPerClick() * clickCount;
+function triggerPowellClick(clientX, clientY, clickCount = 1, overloadMult = 1) {
+  const gained = Math.floor(getBeansPerClick() * clickCount * overloadMult);
   state.beans += gained;
   state.lifetimeBeans += gained;
   state.totalClicks += clickCount;
@@ -109,11 +112,13 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('keyup', (e) => {
   if (e.key === 'Enter') {
     enterHeld = false;
+    setEnterHoldSeconds(0);
   }
 });
 
 window.addEventListener('blur', () => {
   enterHeld = false;
+  setEnterHoldSeconds(0);
 });
 
 // Shop Tabs
@@ -237,10 +242,12 @@ function gameLoop() {
 
   if (isEnterGlitchActive()) {
     if (enterHeld) {
-      triggerPowellClick(null, null, getEnterGlitchClicksPerTick());
+      setEnterHoldSeconds(enterHoldSeconds + dt);
+      triggerPowellClick(null, null, getEnterGlitchClicksPerTick(), getEnterOverloadMultiplier());
     }
   } else {
     enterHeld = false;
+    setEnterHoldSeconds(0);
   }
 
   // Random proc for Colin Mode

@@ -59,6 +59,8 @@ export let state = loadState();
 export let frenzyTimeLeft = 0;
 export let colinModeTimeLeft = 0;
 export let enterGlitchTimeLeft = 0;
+export let enterHoldSeconds = 0;
+export const ENTER_OVERLOAD_CAP = 10;
 
 export function hasSkill(skillId) {
   return Array.isArray(state.unlockedSkills) && state.unlockedSkills.includes(skillId);
@@ -72,26 +74,48 @@ export function getFrenzySpawnRange() {
   const lv = getSkillLevel('frenzy_chance');
   const ranges = [
     [60000, 120000],
-    [50000, 100000],
+    [56000, 112000],
+    [52000, 104000],
+    [48000, 96000],
+    [44000, 88000],
     [40000, 80000],
-    [30000, 60000]
+    [36000, 72000],
+    [32000, 64000],
+    [28000, 56000],
+    [24000, 48000],
+    [20000, 40000]
   ];
   return ranges[Math.min(lv, ranges.length - 1)];
 }
 
 export function getFrenzyDuration() {
   const lv = getSkillLevel('frenzy_duration');
-  return [10, 14, 18, 24][Math.min(lv, 3)];
+  const durations = [10, 12, 14, 16, 18, 20, 22, 25, 28, 32, 36];
+  return durations[Math.min(lv, durations.length - 1)];
 }
 
 export function getFrenzyPower() {
   const lv = getSkillLevel('frenzy_power');
-  return [7, 12, 25, 50][Math.min(lv, 3)];
+  const powers = [7, 10, 14, 18, 24, 30, 40, 55, 75, 100, 150];
+  return powers[Math.min(lv, powers.length - 1)];
 }
 
 export function getColinChanceDenom() {
   const lv = getSkillLevel('colin_chance');
-  return [1000000000, 250000000, 50000000, 10000000][Math.min(lv, 3)];
+  const denoms = [
+    1000000000,
+    750000000,
+    500000000,
+    300000000,
+    175000000,
+    100000000,
+    60000000,
+    35000000,
+    20000000,
+    10000000,
+    5000000
+  ];
+  return denoms[Math.min(lv, denoms.length - 1)];
 }
 
 export function getColinChance() {
@@ -100,17 +124,32 @@ export function getColinChance() {
 
 export function getColinDuration() {
   const lv = getSkillLevel('colin_duration');
-  return [10, 14, 18, 25][Math.min(lv, 3)];
+  const durations = [10, 12, 14, 16, 18, 20, 22, 25, 28, 32, 36];
+  return durations[Math.min(lv, durations.length - 1)];
 }
 
 export function getColinPower() {
   const lv = getSkillLevel('colin_power');
-  return [1000000, 5000000, 25000000, 100000000][Math.min(lv, 3)];
+  const powers = [
+    1000000,
+    2000000,
+    4000000,
+    8000000,
+    15000000,
+    25000000,
+    45000000,
+    75000000,
+    125000000,
+    200000000,
+    350000000
+  ];
+  return powers[Math.min(lv, powers.length - 1)];
 }
 
 export function getEnterGlitchChanceDenom() {
   const lv = getSkillLevel('glitch_chance');
-  return [2400, 1800, 1200, 800][Math.min(lv, 3)];
+  const denoms = [2400, 2100, 1850, 1600, 1350, 1150, 950, 800, 650, 500, 1];
+  return denoms[Math.min(lv, denoms.length - 1)];
 }
 
 export function getEnterGlitchChance() {
@@ -118,7 +157,7 @@ export function getEnterGlitchChance() {
 }
 
 export function isEnterGlitchPermanent() {
-  return hasSkill('enter_glitch') && getSkillLevel('glitch_duration') >= 3;
+  return hasSkill('enter_glitch') && getSkillLevel('glitch_chance') >= 10;
 }
 
 export function isEnterGlitchActive() {
@@ -126,13 +165,26 @@ export function isEnterGlitchActive() {
 }
 
 export function getEnterGlitchDuration() {
-  const lv = getSkillLevel('glitch_duration');
-  return [10, 14, 20, 20][Math.min(lv, 3)];
+  return 15;
+}
+
+export function hasEnterOverload() {
+  return hasSkill('enter_glitch') && getSkillLevel('enter_overload') >= 1;
+}
+
+export function setEnterHoldSeconds(seconds) {
+  enterHoldSeconds = Math.max(0, seconds);
+}
+
+export function getEnterOverloadMultiplier() {
+  if (!hasEnterOverload() || enterHoldSeconds <= 0) return 1;
+  return Math.min(ENTER_OVERLOAD_CAP, Math.pow(1.0414, enterHoldSeconds));
 }
 
 export function getEnterGlitchClicksPerTick() {
   const lv = getSkillLevel('glitch_power');
-  return [1, 2, 4, 8][Math.min(lv, 3)];
+  const clicks = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20];
+  return clicks[Math.min(lv, clicks.length - 1)];
 }
 
 export function setFrenzyTimeLeft(seconds) {
@@ -152,6 +204,7 @@ export function resetGameState() {
   frenzyTimeLeft = 0;
   colinModeTimeLeft = 0;
   enterGlitchTimeLeft = 0;
+  enterHoldSeconds = 0;
   saveState();
 }
 

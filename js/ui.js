@@ -20,6 +20,9 @@ import {
   getEnterGlitchClicksPerTick,
   isEnterGlitchPermanent,
   isEnterGlitchActive,
+  hasEnterOverload,
+  getEnterOverloadMultiplier,
+  ENTER_OVERLOAD_CAP,
   saveState,
   formatNum,
   getJohnCost,
@@ -127,10 +130,12 @@ export function updateUI() {
 
   if (isEnterGlitchActive()) {
     enterGlitchBannerEl.classList.remove('hidden');
+    const overloadMult = getEnterOverloadMultiplier();
+    const overloadTxt = overloadMult > 1 ? ` • 🔥 ${overloadMult.toFixed(1)}x OVERLOAD` : '';
     if (isEnterGlitchPermanent()) {
-      enterGlitchBannerEl.textContent = '⌨️ ENTER GLITCH: PERMANENT! Hold ENTER to click';
+      enterGlitchBannerEl.textContent = `⌨️ ENTER GLITCH: PERMANENT! Hold ENTER to click${overloadTxt}`;
     } else {
-      enterGlitchBannerEl.textContent = `⌨️ ENTER GLITCH! Hold ENTER to click (${Math.ceil(enterGlitchTimeLeft)}s)`;
+      enterGlitchBannerEl.textContent = `⌨️ ENTER GLITCH! Hold ENTER to click (${Math.ceil(enterGlitchTimeLeft)}s)${overloadTxt}`;
     }
   } else {
     enterGlitchBannerEl.classList.add('hidden');
@@ -480,7 +485,7 @@ function renderPowerUpStatsCard() {
         <span class="font-bold">⌨️ Enter Glitch</span>
         <span>${
           eUnlocked
-            ? `${isEnterGlitchPermanent() ? '∞ Permanent' : `1/${getEnterGlitchChanceDenom().toLocaleString()} • ${getEnterGlitchDuration()}s`} • ${getEnterGlitchClicksPerTick()}x/tick`
+            ? `${isEnterGlitchPermanent() ? '∞ Permanent' : `1/${getEnterGlitchChanceDenom().toLocaleString()} • ${getEnterGlitchDuration()}s`} • ${getEnterGlitchClicksPerTick()}x/tick${hasEnterOverload() ? ` • 🌋≤${ENTER_OVERLOAD_CAP}x` : ''}`
             : 'Locked'
         }</span>
       </div>
