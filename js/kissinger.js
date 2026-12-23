@@ -1,5 +1,15 @@
-import { KISSINGER_RARITIES, KISSINGER_PACKS, rollKissingerPack } from './data/kissingers.js';
-import { state, hasSkill, saveState, formatNum } from './state.js';
+import { KISSINGER_RARITIES, KISSINGER_PACKS, rollKissingerPack, getKissingerRarity } from './data/kissingers.js';
+import {
+  state,
+  hasSkill,
+  saveState,
+  formatNum,
+  getMaxKissingerStack,
+  getEquippedKissingers,
+  getJohnKissingerMultiplier,
+  equipKissinger,
+  unequipKissinger
+} from './state.js';
 import { playBuySound } from './audio.js';
 
 const mainGamePage = document.getElementById('main-game-page');
@@ -17,7 +27,17 @@ const hkModalSubtitle = document.getElementById('hk-modal-subtitle');
 const hkPullResults = document.getElementById('hk-pull-results');
 const hkModalCloseBtn = document.getElementById('hk-modal-close-btn');
 
+const hkEquipModal = document.getElementById('hk-equip-modal');
+const hkEquipTitle = document.getElementById('hk-equip-title');
+const hkEquipSubtitle = document.getElementById('hk-equip-subtitle');
+const hkEquipSlotCount = document.getElementById('hk-equip-slot-count');
+const hkEquipTotalMult = document.getElementById('hk-equip-total-mult');
+const hkEquipSlots = document.getElementById('hk-equip-slots');
+const hkEquipInventory = document.getElementById('hk-equip-inventory');
+const hkEquipCloseBtn = document.getElementById('hk-equip-close-btn');
+
 let isKissingerPageOpen = false;
+let equipContext = null;
 
 export function openKissingerPage() {
   if (!hasSkill('henry_kissingers')) return;
@@ -135,7 +155,7 @@ export function renderKissingerStore() {
       </div>
       <div class="p-2.5 text-center">
         <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${rarity.badgeClass}">
-          ${rarity.label}
+          ${rarity.label} • ${rarity.multiplier}x
         </span>
         <div class="font-display font-bold text-xs text-amber-50 mt-1 leading-tight">${rarity.name}</div>
       </div>
@@ -170,6 +190,102 @@ export function updateKissingerUI() {
   });
 }
 
+export function openEquipModal(type, john, onChanged) {
+  if (!hasSkill('henry_kissingers')) return;
+  equipContext = { type, john, onChanged };
+  renderEquipModal();
+  hkEquipModal.classList.remove('hidden');
+}
+
+function renderEquipModal() {
+  if (!equipContext) return;
+  const { type, john, onChanged } = equipContext;
+  const maxSlots = getMaxKissingerStack();
+  const equipped = getEquippedKissingers(type, john.id);
+  const totalMult = getJohnKissingerMultiplier(type, john.id);
+
+  hkEquipTitle.textContent = `🕶️ Equip on ${john.name}`;
+  hkEquipSubtitle.textContent = `Applying Kissingers multiplies this ${type.toUpperCase()} John's output. Click an equipped card to unequip it.`;
+  hkEquipSlotCount.textContent = `${equipped.length}/${maxSlots}`;
+  hkEquipTotalMult.textContent = `Total Boost: ${formatNum(totalMult)}x`;
+
+  hkEquipSlots.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const slotEl = document.createElement('div');
+    if (i >= maxSlots) {
+      slotEl.className = 'rounded-2xl border-2 border-dashed border-amber-900/50 bg-[#1e100a]/60 p-3 flex flex-col items-center justify-center text-center min-h-[110px] opacity-55';
+      slotEl.innerHTML = `
+        <span class="text-xl">🔒</span>
+        <span class="text-[10px] font-bold text-amber-200/70 mt-1">Upgrade Stacking in Skill Tree</span>
+      `;
+    } else if (i < equipped.length) {
+      const rarity = getKissingerRarity(equipped[i]);
+      slotEl.className = `hk-card bg-gradient-to-b ${rarity.bgGrad} cursor-pointer flex flex-col`;
+      slotEl.style.setProperty('--hk-border', rarity.borderColor);
+      slotEl.title = 'Click to unequip';
+      slotEl.innerHTML = `
+        <div class="hk-card-img-wrap">
+          <img src="${rarity.image}" alt="${rarity.name}" class="hk-card-img" />
+        </div>
+        <div class="p-1.5 text-center">
+          <span class="inline-block px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase ${rarity.badgeClass}">
+            ${rarity.label} • ${rarity.multiplier}x
+          </span>
+          <div class="text-[9px] text-amber-100/80 mt-0.5">Click to Remove</div>
+        </div>
+      `;
+      slotEl.addEventListener('click', () => {
+        if (unequipKissinger(type, john.id, i)) {
+          playBuySound();
+          renderEquipModal();
+          if (onChanged) onChanged();
+        }
+      });
+    } else {
+      slotEl.className = 'rounded-2xl border-2 border-dashed border-amber-500/50 bg-[#26160f]/80 p-3 flex flex-col items-center justify-center text-center min-h-[110px]';
+      slotEl.innerHTML = `
+        <span class="text-xl text-amber-300/70">➕</span>
+        <span class="text-[10px] font-bold text-amber-200/70 mt-1">Empty Slot</span>
+      `;
+    }
+    hkEquipSlots.appendChild(slotEl);
+  }
+
+  hkEquipInventory.innerHTML = '';
+  const slotsFull = equipped.length >= maxSlots;
+  KISSINGER_RARITIES.forEach((rarity) => {
+    const owned = (state.kissingerCards && state.kissingerCards[rarity.id]) || 0;
+    const canEquip = !slotsFull && owned > 0;
+    const btn = document.createElement('button');
+    btn.disabled = !canEquip;
+    btn.className = `hk-card bg-gradient-to-b ${rarity.bgGrad} text-left flex flex-col ${
+      canEquip ? 'cursor-pointer hover:brightness-110' : 'opacity-45 cursor-not-allowed grayscale-[40%]'
+    }`;
+    btn.style.setProperty('--hk-border', rarity.borderColor);
+    btn.innerHTML = `
+      <div class="hk-card-img-wrap relative">
+        <img src="${rarity.image}" alt="${rarity.name}" class="hk-card-img" loading="lazy" />
+        <span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-black/80 text-[10px] font-black text-amber-200">
+          x${formatNum(owned)}
+        </span>
+      </div>
+      <div class="p-2 text-center w-full">
+        <span class="inline-block px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase ${rarity.badgeClass}">
+          ${rarity.label} • ${rarity.multiplier}x
+        </span>
+      </div>
+    `;
+    btn.addEventListener('click', () => {
+      if (equipKissinger(type, john.id, rarity.id)) {
+        playBuySound();
+        renderEquipModal();
+        if (onChanged) onChanged();
+      }
+    });
+    hkEquipInventory.appendChild(btn);
+  });
+}
+
 kissingerNavBtn.addEventListener('click', () => {
   if (isKissingerPageOpen) {
     closeKissingerPage();
@@ -180,3 +296,7 @@ kissingerNavBtn.addEventListener('click', () => {
 
 hkBackBtn.addEventListener('click', closeKissingerPage);
 hkModalCloseBtn.addEventListener('click', () => hkPackModal.classList.add('hidden'));
+hkEquipCloseBtn.addEventListener('click', () => {
+  hkEquipModal.classList.add('hidden');
+  equipContext = null;
+});

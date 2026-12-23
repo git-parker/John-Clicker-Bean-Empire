@@ -23,6 +23,9 @@ import {
   hasEnterOverload,
   getEnterOverloadMultiplier,
   ENTER_OVERLOAD_CAP,
+  getMaxKissingerStack,
+  getEquippedKissingers,
+  getJohnKissingerMultiplier,
   saveState,
   formatNum,
   getJohnCost,
@@ -32,7 +35,7 @@ import {
 import { playBuySound } from './audio.js';
 import { showToast } from './effects.js';
 import { submitLeaderboardScore, getLeaderboardData, getCurrentUser, isCloudLeaderboard } from './cloud.js';
-import { updateKissingerUI, openKissingerPage } from './kissinger.js';
+import { updateKissingerUI, openKissingerPage, openEquipModal } from './kissinger.js';
 
 let activeTab = 'bps';
 let onSkillUnlockedCallback = null;
@@ -212,18 +215,27 @@ export function updateUI() {
 }
 
 function renderJohnCards(list, ownedMap, rateLabel, rateKey) {
+  const type = activeTab === 'bps' ? 'bps' : 'bpc';
+  const hkUnlocked = hasSkill('henry_kissingers');
+  const maxSlots = getMaxKissingerStack();
+
   list.forEach((john) => {
     const owned = ownedMap[john.id] || 0;
     const isMaxed = owned >= MAX_JOHN_LEVEL;
     const pct = Math.min(100, (owned / MAX_JOHN_LEVEL) * 100);
     const cost = getJohnCost(john, ownedMap);
-    const rate = john[rateKey];
+    const equipped = getEquippedKissingers(type, john.id);
+    const mult = getJohnKissingerMultiplier(type, john.id);
+    const effectiveRate = john[rateKey] * mult;
     const canAfford = !isMaxed && state.beans >= cost;
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'flex items-stretch gap-2';
 
     const card = document.createElement('button');
     card.setAttribute('data-john-id', john.id);
     card.disabled = !canAfford;
-    card.className = `w-full text-left flex items-center gap-3 p-3 rounded-2xl border-2 transition-all bg-[#fdf6ec] text-[#2c1a12] shadow-md ${
+    card.className = `flex-1 min-w-0 text-left flex items-center gap-3 p-3 rounded-2xl border-2 transition-all bg-[#fdf6ec] text-[#2c1a12] shadow-md ${
       isMaxed
         ? 'border-emerald-600 bg-gradient-to-r from-[#fef9c3] to-[#ecfdf5] cursor-not-allowed'
         : canAfford
@@ -247,9 +259,9 @@ function renderJohnCards(list, ownedMap, rateLabel, rateKey) {
         <div class="w-full h-1.5 bg-[#e2ccb0] rounded-full overflow-hidden mt-1.5">
           <div class="h-full rounded-full transition-all duration-300 ${isMaxed ? 'bg-emerald-500' : 'bg-amber-600'}" style="width:${pct}%"></div>
         </div>
-        <div class="flex items-center justify-between mt-1.5 text-xs font-bold">
+        <div class="flex items-center justify-between mt-1.5 text-xs font-bold gap-2">
           <span class="${isMaxed ? 'text-emerald-700' : 'text-[#b45309]'}">${isMaxed ? 'Max Level Reached' : '🫘 ' + formatNum(cost)}</span>
-          <span class="text-[#15803d]">+${formatNum(rate)}${rateLabel}</span>
+          <span class="text-[#15803d] truncate">+${formatNum(effectiveRate)}${rateLabel}${mult > 1 ? ` (${formatNum(mult)}x)` : ''}</span>
         </div>
       </div>
     `;
@@ -267,7 +279,32 @@ function renderJohnCards(list, ownedMap, rateLabel, rateKey) {
         saveState();
       }
     });
-    shopListEl.appendChild(card);
+    wrapper.appendChild(card);
+
+    if (hkUnlocked) {
+      const equipBtn = document.createElement('button');
+      equipBtn.type = 'button';
+      equipBtn.title = 'Equip Henry Kissinger Cards';
+      equipBtn.className = `px-2.5 rounded-2xl border-2 flex flex-col items-center justify-center shrink-0 transition shadow-md ${
+        equipped.length > 0
+          ? 'bg-gradient-to-b from-amber-500 to-amber-700 border-amber-300 text-white hover:brightness-110'
+          : 'bg-[#2b1810] border-amber-700/60 text-amber-200 hover:border-amber-400 hover:bg-[#3d2518]'
+      }`;
+      equipBtn.innerHTML = `
+        <span class="text-base leading-none">🕶️</span>
+        <span class="text-[10px] font-black mt-1">${equipped.length}/${maxSlots}</span>
+        ${mult > 1 ? `<span class="text-[9px] font-extrabold text-amber-100">${formatNum(mult)}x</span>` : ''}
+      `;
+      equipBtn.addEventListener('click', () => {
+        openEquipModal(type, john, () => {
+          renderShop();
+          updateUI();
+        });
+      });
+      wrapper.appendChild(equipBtn);
+    }
+
+    shopListEl.appendChild(wrapper);
   });
 }
 

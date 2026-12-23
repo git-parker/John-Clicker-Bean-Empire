@@ -3,6 +3,7 @@ export const KISSINGER_RARITIES = [
     id: 'common',
     name: 'Common Henry Kissinger',
     label: 'Common',
+    multiplier: 1.5,
     image: 'images/commonhk.png',
     borderColor: '#94a3b8',
     bgGrad: 'from-slate-700 to-slate-900',
@@ -12,6 +13,7 @@ export const KISSINGER_RARITIES = [
     id: 'uncommon',
     name: 'Uncommon Henry Kissinger',
     label: 'Uncommon',
+    multiplier: 2,
     image: 'images/uncommonhk.png',
     borderColor: '#22c55e',
     bgGrad: 'from-emerald-700 to-emerald-950',
@@ -21,6 +23,7 @@ export const KISSINGER_RARITIES = [
     id: 'rare',
     name: 'Rare Henry Kissinger',
     label: 'Rare',
+    multiplier: 3,
     image: 'images/rarehk.png',
     borderColor: '#3b82f6',
     bgGrad: 'from-blue-700 to-blue-950',
@@ -30,6 +33,7 @@ export const KISSINGER_RARITIES = [
     id: 'epic',
     name: 'Epic Henry Kissinger',
     label: 'Epic',
+    multiplier: 5,
     image: 'images/epichk.png',
     borderColor: '#a855f7',
     bgGrad: 'from-purple-700 to-purple-950',
@@ -39,6 +43,7 @@ export const KISSINGER_RARITIES = [
     id: 'legendary',
     name: 'Legendary Henry Kissinger',
     label: 'Legendary',
+    multiplier: 10,
     image: 'images/legendaryhk.png',
     borderColor: '#f59e0b',
     bgGrad: 'from-amber-600 to-amber-950',
@@ -48,6 +53,7 @@ export const KISSINGER_RARITIES = [
     id: 'mythic',
     name: 'Mythic Henry Kissinger',
     label: 'Mythic',
+    multiplier: 25,
     image: 'images/mythichk.png',
     borderColor: '#ec4899',
     bgGrad: 'from-pink-600 via-rose-700 to-purple-950',
@@ -94,8 +100,8 @@ export const KISSINGER_PACKS = [
     desc: 'Contains Rare, Epic & Legendary Henry Kissinger cards.',
     weights: [
       { id: 'rare', weight: 50 },
-      { id: 'epic', weight: 35 },
-      { id: 'legendary', weight: 15 }
+      { id: 'epic', weight: 40 },
+      { id: 'legendary', weight: 10 }
     ]
   },
   {
@@ -103,11 +109,12 @@ export const KISSINGER_PACKS = [
     name: 'Mythical Pack',
     emoji: '👑',
     cost: 2500000000,
-    cardCount: 5,
+    cardCount: 2,
     color: '#db2777',
-    desc: 'Contains only Legendary & Mythic Henry Kissinger cards!',
+    desc: 'Contains only Rare, Legendary & Mythic Henry Kissinger cards!',
     weights: [
-      { id: 'legendary', weight: 75 },
+      { id: 'epic', weight: 75 },
+      { id: 'legendary', weight: 20 },
       { id: 'mythic', weight: 25 }
     ]
   }
@@ -129,4 +136,8 @@ export function rollKissingerPack(pack) {
     pulls.push(chosenId);
   }
   return pulls;
+}
+
+export function getKissingerRarity(rarityId) {
+  return KISSINGER_RARITIES.find((r) => r.id === rarityId) || KISSINGER_RARITIES[0];
 }

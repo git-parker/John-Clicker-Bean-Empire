@@ -42,7 +42,7 @@ export const SKILL_TREE = [
     id: 'henry_kissingers',
     name: 'Henry Kissingers',
     emoji: '🕶️',
-    cost: 500000,
+    cost: 5000000,
     parent: null,
     comingSoon: false,
     desc: 'Unlocks the Henry Kissinger Card Shop! Buy packs & collect rare cards.'
@@ -217,6 +217,23 @@ export const POWERUP_PATHS = {
         'Colin Mode gives 200,000,000x BPS & BPC.',
         'Colin Mode gives 350,000,000x BPS & BPC.'
       ])
+    }
+  ],
+  henry_kissingers: [
+    {
+      id: 'kissinger_stack',
+      name: 'Kissinger Stacking',
+      emoji: '🃏',
+      tiers: [
+        {
+          cost: 10000000,
+          desc: 'Stack up to 2 Henry Kissingers on each BPS & BPC John!'
+        },
+        {
+          cost: 500000000,
+          desc: 'Stack up to 3 Henry Kissingers on each BPS & BPC John!'
+        }
+      ]
     }
   ]
 };

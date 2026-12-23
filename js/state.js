@@ -1,5 +1,6 @@
 import { BPS_JOHNS, MAX_JOHN_LEVEL } from './data/bpsJohns.js';
 import { BPC_JOHNS } from './data/bpcJohns.js';
+import { getKissingerRarity } from './data/kissingers.js';
 
 const SAVE_KEY = 'john_clicker_bean_empire_v3';
 const LEGACY_SAVE_KEY = 'john_clicker_bean_empire_v2';
@@ -23,7 +24,8 @@ export function defaultState() {
       epic: 0,
       legendary: 0,
       mythic: 0
-    }
+    },
+    equippedKissingers: {}
   };
 }
 
@@ -48,7 +50,8 @@ export function loadState() {
           legendary: 0,
           mythic: 0,
           ...(parsed.kissingerCards || {})
-        }
+        },
+        equippedKissingers: parsed.equippedKissingers || {}
       };
     }
     const legacyRaw = localStorage.getItem(LEGACY_SAVE_KEY);
@@ -254,11 +257,62 @@ export function getColinMultiplier() {
   return colinModeTimeLeft > 0 ? getColinPower() : 1;
 }
 
+export function getMaxKissingerStack() {
+  if (!hasSkill('henry_kissingers')) return 0;
+  return 1 + Math.min(2, getSkillLevel('kissinger_stack'));
+}
+
+export function getEquippedKissingers(type, johnId) {
+  if (!state.equippedKissingers) return [];
+  const key = `${type}:${johnId}`;
+  return Array.isArray(state.equippedKissingers[key]) ? state.equippedKissingers[key] : [];
+}
+
+export function getJohnKissingerMultiplier(type, johnId) {
+  if (!hasSkill('henry_kissingers')) return 1;
+  const equipped = getEquippedKissingers(type, johnId);
+  if (equipped.length === 0) return 1;
+  return equipped.reduce((mult, rarityId) => mult * getKissingerRarity(rarityId).multiplier, 1);
+}
+
+export function equipKissinger(type, johnId, rarityId) {
+  if (!hasSkill('henry_kissingers')) return false;
+  if (!state.kissingerCards || (state.kissingerCards[rarityId] || 0) <= 0) return false;
+  if (!state.equippedKissingers) state.equippedKissingers = {};
+  const key = `${type}:${johnId}`;
+  const current = Array.isArray(state.equippedKissingers[key]) ? state.equippedKissingers[key] : [];
+  if (current.length >= getMaxKissingerStack()) return false;
+
+  state.kissingerCards[rarityId] -= 1;
+  current.push(rarityId);
+  state.equippedKissingers[key] = current;
+  saveState();
+  return true;
+}
+
+export function unequipKissinger(type, johnId, slotIndex) {
+  if (!state.equippedKissingers) return false;
+  const key = `${type}:${johnId}`;
+  const current = Array.isArray(state.equippedKissingers[key]) ? state.equippedKissingers[key] : [];
+  if (slotIndex < 0 || slotIndex >= current.length) return false;
+
+  const [removed] = current.splice(slotIndex, 1);
+  if (!state.kissingerCards) {
+    state.kissingerCards = { common: 0, uncommon: 0, rare: 0, epic: 0, legendary: 0, mythic: 0 };
+  }
+  state.kissingerCards[removed] = (state.kissingerCards[removed] || 0) + 1;
+  state.equippedKissingers[key] = current;
+  saveState();
+  return true;
+}
+
 export function getTotalBps() {
   let total = 0;
   BPS_JOHNS.forEach((j) => {
     const owned = Math.min(state.bpsJohns[j.id] || 0, MAX_JOHN_LEVEL);
-    if (owned > 0) total += owned * j.baseBps;
+    if (owned > 0) {
+      total += owned * j.baseBps * getJohnKissingerMultiplier('bps', j.id);
+    }
   });
   return total * getFrenzyMultiplier() * getColinMultiplier();
 }
@@ -267,7 +321,9 @@ export function getBeansPerClick() {
   let total = 1;
   BPC_JOHNS.forEach((j) => {
     const owned = Math.min(state.bpcJohns[j.id] || 0, MAX_JOHN_LEVEL);
-    if (owned > 0) total += owned * j.baseBpc;
+    if (owned > 0) {
+      total += owned * j.baseBpc * getJohnKissingerMultiplier('bpc', j.id);
+    }
   });
   return total * getFrenzyMultiplier() * getColinMultiplier();
 }
