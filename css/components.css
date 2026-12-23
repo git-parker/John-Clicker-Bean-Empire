@@ -11,7 +11,7 @@
 
 #powell-btn:active,
 #powell-btn.clicked {
-  transform: scale(0.93) rotate(-1deg);
+  transform: scale(0.96, 0.94);
   box-shadow: 0 8px 20px rgba(245, 158, 11, 0.45), 0 0 0 12px rgba(245, 158, 11, 0.25);
 }
 
