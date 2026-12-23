@@ -20,7 +20,11 @@ const RAW_BPC_JOHNS = [
   { id: 'little_john', name: 'Little John', emoji: '🏹', color: '#166534', desc: "Every Little John, the first one's F." },
   { id: 'henry_todd', name: 'Henry John Todd', emoji: '🎩', color: '#713f12', desc: 'Distinguished gentleman of click mastery.' },
   { id: 'powells_dad', name: "John A Powell's Dad", emoji: '👑', color: '#92400e', desc: 'Father of the one and only.' },
-  { id: 'gribble', name: 'John Gribble', emoji: '✌️', color: '#007A33', desc: 'Just a gribble, who gribbles the beans.' }
+  { id: 'gribble', name: 'John Gribble', emoji: '✌️', color: '#007A33', desc: 'Just a gribble, who gribbles the beans.' },
+  { id: 'john_rod', name: 'John Rod', emoji: '🎣', color: '#16a34a', desc: 'Rod guy from an anime.' },
+  { id: 'john_fischer', name: 'John Fischer', emoji: '👑', color: '#b45309', desc: 'Emailed me so I put him in the game.' },
+  { id: 'john_the_blue', name: 'John the Blue', emoji: '🔵', color: '#2563eb', desc: 'He created everything blue.' },
+  { id: 'john_1000', name: 'John 1000', emoji: '💯', color: '#64748b', desc: 'The 1000th slide of Everything Ever.' },
 ];
 
 export const BPC_JOHNS = RAW_BPC_JOHNS.map((john, index) => ({

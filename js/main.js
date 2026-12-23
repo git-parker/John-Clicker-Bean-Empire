@@ -55,13 +55,13 @@ document.getElementById('victory-continue-btn').addEventListener('click', () => 
   document.getElementById('victory-modal').classList.add('hidden');
 });
 
-document.getElementById('victory-reset-btn').addEventListener('click', () => {
-  document.getElementById('victory-modal').classList.add('hidden');
-  resetGameState();
-  renderShop();
-  updateUI();
-  showToast('New Game', 'Fresh pot of beans! Click John A. Powell to begin.');
-});
+//document.getElementById('victory-reset-btn').addEventListener('click', () => {
+//  document.getElementById('victory-modal').classList.add('hidden');
+//  resetGameState();
+//  renderShop();
+//  updateUI();
+//  showToast('New Game', 'Fresh pot of beans! Click John A. Powell to begin.');
+//});
 
 // Central Clicker
 const powellBtn = document.getElementById('powell-btn');

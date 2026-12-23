@@ -5,6 +5,7 @@ import {
   saveState,
   formatNum,
   getMaxKissingerStack,
+  getKissingerPackCost,
   getEquippedKissingers,
   getJohnKissingerMultiplier,
   equipKissinger,
@@ -83,9 +84,13 @@ function showPackRevealModal(pack, pulls) {
 
 function buyPack(pack) {
   if (!hasSkill('henry_kissingers')) return;
-  if (state.beans < pack.cost) return;
+  const cost = getKissingerPackCost(pack);
+  if (state.beans < cost) return;
 
-  state.beans -= pack.cost;
+  state.beans -= cost;
+  if (!state.kissingerPacksBought) state.kissingerPacksBought = {};
+  state.kissingerPacksBought[pack.id] = (state.kissingerPacksBought[pack.id] || 0) + 1;
+
   if (!state.kissingerCards) {
     state.kissingerCards = { common: 0, uncommon: 0, rare: 0, epic: 0, legendary: 0, mythic: 0 };
   }
@@ -106,7 +111,8 @@ export function renderKissingerStore() {
   // Render Packs
   hkPacksGridEl.innerHTML = '';
   KISSINGER_PACKS.forEach((pack) => {
-    const canAfford = state.beans >= pack.cost;
+    const cost = getKissingerPackCost(pack);
+    const canAfford = state.beans >= cost;
     const card = document.createElement('div');
     card.className = 'bg-[#382116]/95 border-2 border-[#75482e] rounded-2xl p-4 shadow-xl flex flex-col justify-between gap-3';
     card.innerHTML = `
@@ -128,7 +134,7 @@ export function renderKissingerStore() {
             ? 'bg-amber-600 hover:bg-amber-500 text-white cursor-pointer'
             : 'bg-[#26160f] text-amber-200/40 border border-amber-900/40 cursor-not-allowed'
         }">
-        Buy Pack • 🫘 ${formatNum(pack.cost)}
+        Buy Pack • 🫘 ${formatNum(cost)}
       </button>
     `;
     const btn = card.querySelector('button');
@@ -180,8 +186,10 @@ export function updateKissingerUI() {
   KISSINGER_PACKS.forEach((pack) => {
     const btn = document.querySelector(`[data-hk-pack="${pack.id}"]`);
     if (!btn) return;
-    const canAfford = state.beans >= pack.cost;
+    const cost = getKissingerPackCost(pack);
+    const canAfford = state.beans >= cost;
     btn.disabled = !canAfford;
+    btn.textContent = `Buy Pack • 🫘 ${formatNum(cost)}`;
     btn.className = `w-full py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition shadow ${
       canAfford
         ? 'bg-amber-600 hover:bg-amber-500 text-white cursor-pointer'

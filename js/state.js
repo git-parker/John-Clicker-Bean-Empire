@@ -1,6 +1,6 @@
 import { BPS_JOHNS, MAX_JOHN_LEVEL } from './data/bpsJohns.js';
 import { BPC_JOHNS } from './data/bpcJohns.js';
-import { getKissingerRarity } from './data/kissingers.js';
+import { getKissingerRarity, PACK_COST_SCALE } from './data/kissingers.js';
 
 const SAVE_KEY = 'john_clicker_bean_empire_v3';
 const LEGACY_SAVE_KEY = 'john_clicker_bean_empire_v2';
@@ -25,7 +25,8 @@ export function defaultState() {
       legendary: 0,
       mythic: 0
     },
-    equippedKissingers: {}
+    equippedKissingers: {},
+    kissingerPacksBought: {}
   };
 }
 
@@ -51,7 +52,8 @@ export function loadState() {
           mythic: 0,
           ...(parsed.kissingerCards || {})
         },
-        equippedKissingers: parsed.equippedKissingers || {}
+        equippedKissingers: parsed.equippedKissingers || {},
+        kissingerPacksBought: parsed.kissingerPacksBought || {}
       };
     }
     const legacyRaw = localStorage.getItem(LEGACY_SAVE_KEY);
@@ -257,6 +259,12 @@ export function getColinMultiplier() {
   return colinModeTimeLeft > 0 ? getColinPower() : 1;
 }
 
+export function getKissingerPackCost(pack) {
+  const bought = (state.kissingerPacksBought && state.kissingerPacksBought[pack.id]) || 0;
+  const scale = pack.costScale || PACK_COST_SCALE;
+  return Math.floor(pack.cost * Math.pow(scale, bought));
+}
+
 export function getMaxKissingerStack() {
   if (!hasSkill('henry_kissingers')) return 0;
   return 1 + Math.min(2, getSkillLevel('kissinger_stack'));
@@ -272,7 +280,7 @@ export function getJohnKissingerMultiplier(type, johnId) {
   if (!hasSkill('henry_kissingers')) return 1;
   const equipped = getEquippedKissingers(type, johnId);
   if (equipped.length === 0) return 1;
-  return equipped.reduce((mult, rarityId) => mult * getKissingerRarity(rarityId).multiplier, 1);
+  return equipped.reduce((sum, rarityId) => sum + getKissingerRarity(rarityId).multiplier, 0);
 }
 
 export function equipKissinger(type, johnId, rarityId) {

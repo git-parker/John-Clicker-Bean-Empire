@@ -291,7 +291,6 @@ function renderJohnCards(list, ownedMap, rateLabel, rateKey) {
           : 'bg-[#2b1810] border-amber-700/60 text-amber-200 hover:border-amber-400 hover:bg-[#3d2518]'
       }`;
       equipBtn.innerHTML = `
-        <span class="text-base leading-none">🕶️</span>
         <span class="text-[10px] font-black mt-1">${equipped.length}/${maxSlots}</span>
         ${mult > 1 ? `<span class="text-[9px] font-extrabold text-amber-100">${formatNum(mult)}x</span>` : ''}
       `;
@@ -505,7 +504,7 @@ function createPathCard(parentId, path) {
       if (!state.skillUpgrades) state.skillUpgrades = {};
       state.skillUpgrades[path.id] = currentLv + 1;
       playBuySound();
-      showToast('Power-Up Upgraded!', `${path.emoji} ${path.name} Tier ${currentLv + 1}/${maxLv}`);
+      showToast('Skill Upgraded!', `${path.emoji} ${path.name} Tier ${currentLv + 1}/${maxLv}`);
       saveState();
       if (onSkillUnlockedCallback) onSkillUnlockedCallback(path.id);
       renderShop();
@@ -572,9 +571,19 @@ function renderSkillTree() {
     group.appendChild(createSkillCard(rootSkill));
 
     const children = SKILL_TREE.filter((s) => s.parent === rootSkill.id);
-    if (children.length > 0) {
+    const rootPaths = POWERUP_PATHS[rootSkill.id] || [];
+
+    if (children.length > 0 || rootPaths.length > 0) {
       const branch = document.createElement('div');
       branch.className = 'skill-branch space-y-2.5 pt-1';
+
+      rootPaths.forEach((path) => {
+        const subItem = document.createElement('div');
+        subItem.className = 'skill-branch-item';
+        subItem.appendChild(createPathCard(rootSkill.id, path));
+        branch.appendChild(subItem);
+      });
+
       children.forEach((child) => {
         const item = document.createElement('div');
         item.className = 'skill-branch-item space-y-2';

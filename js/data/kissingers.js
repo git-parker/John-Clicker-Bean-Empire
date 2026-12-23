@@ -61,12 +61,15 @@ export const KISSINGER_RARITIES = [
   }
 ];
 
+export const PACK_COST_SCALE = 1.35;
+
 export const KISSINGER_PACKS = [
   {
     id: 'basic',
     name: 'Basic Pack',
     emoji: '📦',
     cost: 50000,
+    costScale: PACK_COST_SCALE,
     cardCount: 3,
     color: '#64748b',
     desc: 'Contains Common & Uncommon Henry Kissinger cards.',
@@ -80,6 +83,7 @@ export const KISSINGER_PACKS = [
     name: 'Epic Pack',
     emoji: '💜',
     cost: 1000000,
+    costScale: PACK_COST_SCALE,
     cardCount: 4,
     color: '#7e22ce',
     desc: 'Contains Common, Uncommon, Rare & Epic cards.',
@@ -95,6 +99,7 @@ export const KISSINGER_PACKS = [
     name: 'Legendary Pack',
     emoji: '🌟',
     cost: 50000000,
+    costScale: PACK_COST_SCALE,
     cardCount: 5,
     color: '#d97706',
     desc: 'Contains Rare, Epic & Legendary Henry Kissinger cards.',
@@ -109,6 +114,7 @@ export const KISSINGER_PACKS = [
     name: 'Mythical Pack',
     emoji: '👑',
     cost: 2500000000,
+    costScale: PACK_COST_SCALE,
     cardCount: 2,
     color: '#db2777',
     desc: 'Contains only Rare, Legendary & Mythic Henry Kissinger cards!',
